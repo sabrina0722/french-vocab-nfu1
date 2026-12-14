@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a3461"/>
+      <stop offset="100%" stop-color="#2e5494"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="64" y="64" width="128" height="18" rx="9" fill="#3b82f6"/>
+  <rect x="192" y="64" width="128" height="18" rx="9" fill="#ffffff"/>
+  <rect x="320" y="64" width="128" height="18" rx="9" fill="#ef4444"/>
+  <text x="256" y="290" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="188" fill="#ffffff">Fr</text>
+  <text x="256" y="388" text-anchor="middle" font-family="sans-serif" font-weight="600" font-size="54" fill="#cbd5e1">L1–L6 速记</text>
+</svg>

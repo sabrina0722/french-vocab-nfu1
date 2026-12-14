@@ -1,0 +1,4 @@
+# 忽略单文件离线包，GitHub Pages 仅部署轻量 PWA 静态资源
+法语速记_Sabrina单文件版.html
+.DS_Store
+Thumbs.db

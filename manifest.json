@@ -1,0 +1,18 @@
+{
+  "name": "Sabrina 陪你背法语 · 新大学法语1",
+  "short_name": "法语速记",
+  "description": "Sabrina 专属主题 · 贴合《新大学法语1（第三版）》前6单元的手机背词打卡 PWA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#1e3a6e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./assets/sabrina/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a6e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="法语速记" />
+  <title>Sabrina 陪你背法语 · 新大学法语1（前6单元）</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/sabrina/icon.png" />
+  <link rel="apple-touch-icon" href="./assets/sabrina/icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Tricolore Top Accent -->
+    <div class="tricolore-bar">
+      <span class="t-blue"></span><span class="t-white"></span><span class="t-red"></span>
+    </div>
+
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <button class="app-logo-avatar" id="btnAvatarCheer" title="点一下换封面 & 接收应援">
+          <img src="./assets/sabrina/icon.png" alt="Sabrina" />
+        </button>
+        <div>
+          <div class="app-title" id="headerTitle">新大学法语1 · 词汇速记</div>
+          <div class="app-sub" id="headerSub">✨ Sabrina 陪学中 · Leçon 1 – 6</div>
+        </div>
+      </div>
+      <div class="streak-pill" id="headerStreak" title="连续打卡天数">🔥 <span>0</span> 天</div>
+    </header>
+
+    <!-- MAIN CONTENT VIEWS -->
+    <main class="app-main">
+      <!-- TAB 1: HOME / STUDY -->
+      <section id="view-home" class="tab-view active">
+        <!-- Daily Mission Card with Sabrina Editorial Backdrop -->
+        <div class="hero-card has-sabrina" id="heroCard">
+          <img class="hero-bg-img" id="heroBgImg" src="./assets/sabrina/zdf5.jpg" alt="Sabrina backdrop" />
+          <div class="hero-bg-scrim"></div>
+          <div class="hero-content">
+            <div class="hero-top">
+              <div>
+                <div class="hero-date-row">
+                  <span class="hero-date" id="todayDateLabel">今天</span>
+                  <button class="btn-swap-bg" id="btnSwapHeroBg" title="切换女神封面图">✨ 换图</button>
+                </div>
+                <div class="hero-status" id="todayStatusBadge">今日任务待完成</div>
+                <div class="hero-sabrina-quote" id="heroSabrinaQuote">« Bonjour ! 今天也要元气背法语哦 ✨ »</div>
+              </div>
+              <div class="hero-ring-wrap">
+                <svg class="progress-ring" viewBox="0 0 80 80">
+                  <circle class="ring-bg" cx="40" cy="40" r="33"></circle>
+                  <circle class="ring-fg" id="heroRingFg" cx="40" cy="40" r="33" stroke-dasharray="207.35" stroke-dashoffset="207.35"></circle>
+                </svg>
+                <div class="hero-ring-text">
+                  <strong id="heroPercent">0%</strong>
+                  <span>今日进度</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-bars">
+              <div class="bar-item">
+                <div class="bar-head"><span>今日新学</span><strong id="statNewText">0 / 25</strong></div>
+                <div class="bar-track"><div class="bar-fill fill-blue" id="barNew" style="width:0%"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-head"><span>今日复习</span><strong id="statRevText">0 / 0</strong></div>
+                <div class="bar-track"><div class="bar-fill fill-green" id="barRev" style="width:0%"></div></div>
+              </div>
+            </div>
+
+            <button class="btn-primary-big" id="btnStartDaily">
+              <span class="btn-main-text">开始今日学习</span>
+              <span class="btn-sub-text" id="btnStartSub">智能安排待复习 + 新词</span>
+            </button>
+
+            <div class="mode-quick-row">
+              <button class="mode-chip active" data-mode="quiz">🎯 四选一识词</button>
+              <button class="mode-chip" data-mode="card">🧠 三键自评</button>
+              <button class="mode-chip" data-mode="spell">⌨️ 拼写默写</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Special Decks -->
+        <div class="quick-decks">
+          <button class="deck-pill" id="btnStudyReviewOnly">
+            <span class="deck-icon">🔄</span>
+            <div class="deck-info">
+              <strong>到期复习</strong>
+              <span id="deckDueCount">0 词待复</span>
+            </div>
+          </button>
+          <button class="deck-pill" id="btnStudyFav">
+            <span class="deck-icon">⭐</span>
+            <div class="deck-info">
+              <strong>生词本</strong>
+              <span id="deckFavCount">0 词收藏</span>
+            </div>
+          </button>
+          <button class="deck-pill" id="btnStudyWrong">
+            <span class="deck-icon">🔥</span>
+            <div class="deck-info">
+              <strong>易错重练</strong>
+              <span id="deckWrongCount">0 词待攻</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Units Grid -->
+        <div class="section-head">
+          <h2>按单元专项背词（Leçon 1 – 6）</h2>
+          <span class="section-meta" id="totalMasteredMeta">已掌握 0 / 378</span>
+        </div>
+        <div class="unit-grid" id="unitGrid"></div>
+      </section>
+
+      <!-- TAB 2: WORD LIST -->
+      <section id="view-list" class="tab-view">
+        <div class="list-toolbar">
+          <div class="search-box">
+            <span class="search-ico">🔍</span>
+            <input type="text" id="searchInput" placeholder="搜法语单词或中文释义..." autocomplete="off" />
+            <button id="btnClearSearch" class="btn-clear hidden">✕</button>
+          </div>
+          <button class="btn-add-word" id="btnOpenAddModal" title="补充教材生词">＋ 添词</button>
+        </div>
+
+        <div class="filter-scroll" id="unitFilterBar"></div>
+
+        <div class="mask-bar">
+          <div class="mask-toggles">
+            <button class="mask-btn" id="btnMaskZh">👁 遮住中文</button>
+            <button class="mask-btn" id="btnMaskFr">👁 遮住法语</button>
+          </div>
+          <span class="list-count" id="listCountLabel">共 300 词</span>
+        </div>
+
+        <div class="word-list" id="wordListContainer"></div>
+      </section>
+
+      <!-- TAB 3: CHECK-IN & STATS -->
+      <section id="view-stats" class="tab-view">
+        <div class="stats-summary-grid">
+          <div class="stat-tile">
+            <div class="tile-val" id="stStreak">0</div>
+            <div class="tile-lbl">连续打卡(天)</div>
+          </div>
+          <div class="stat-tile">
+            <div class="tile-val" id="stTotalDays">0</div>
+            <div class="tile-lbl">累计达标(天)</div>
+          </div>
+          <div class="stat-tile">
+            <div class="tile-val" id="stLearned">0</div>
+            <div class="tile-lbl">已学词数</div>
+          </div>
+          <div class="stat-tile">
+            <div class="tile-val" id="stMastered">0</div>
+            <div class="tile-lbl">已熟记词数</div>
+          </div>
+        </div>
+
+        <!-- Monthly Calendar -->
+        <div class="card-panel">
+          <div class="cal-header">
+            <button class="cal-nav" id="calPrev">‹</button>
+            <strong id="calMonthTitle">2026年12月</strong>
+            <button class="cal-nav" id="calNext">›</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-legend">
+            <span><i class="dot dot-done"></i> 已完成当日打卡</span>
+            <span><i class="dot dot-part"></i> 已学习未达标</span>
+            <span><i class="dot dot-today"></i> 今日</span>
+          </div>
+          <div class="cal-detail-box" id="calDetailBox">点击日历上的日期可查看当日学习记录</div>
+        </div>
+
+        <!-- Sabrina Collectible Postcard Gallery -->
+        <div class="card-panel" id="sabrinaGalleryPanel">
+          <div class="gallery-head">
+            <div>
+              <h3 class="panel-title" style="margin-bottom:2px;">✨ Sabrina 打卡明信片图鉴</h3>
+              <div class="setting-desc" id="galleryProgressDesc">每学 15 词或完成每日打卡自动解锁一张</div>
+            </div>
+            <button class="btn-mini-pill" id="btnToggleUnlockAll">🔓 全部预览</button>
+          </div>
+          <div class="sabrina-gallery-grid" id="sabrinaGalleryGrid"></div>
+        </div>
+
+        <!-- Memory Level Distribution -->
+        <div class="card-panel">
+          <h3 class="panel-title">记忆熟练度分布（艾宾浩斯等级）</h3>
+          <div class="level-bars" id="levelBars"></div>
+        </div>
+
+        <!-- Per Unit Mastery -->
+        <div class="card-panel">
+          <h3 class="panel-title">Leçon 1 – 6 分单元掌握进度</h3>
+          <div class="unit-progress-list" id="unitProgressList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section id="view-settings" class="tab-view">
+        <div class="card-panel">
+          <h3 class="panel-title">每日任务与学习偏好</h3>
+          <div class="setting-row">
+            <div>
+              <strong>每日新学目标</strong>
+              <div class="setting-desc">达到新学目标且完成待复习即点亮当日打卡</div>
+            </div>
+            <select id="setDailyNew" class="setting-select">
+              <option value="15">15 词 / 天</option>
+              <option value="20">20 词 / 天</option>
+              <option value="25" selected>25 词 / 天</option>
+              <option value="30">30 词 / 天</option>
+              <option value="40">40 词 / 天</option>
+              <option value="50">50 词 / 天</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>默认记忆模式</strong>
+              <div class="setting-desc">开始学习时默认使用的记忆流</div>
+            </div>
+            <select id="setDefaultMode" class="setting-select">
+              <option value="quiz">四选一识词</option>
+              <option value="card">三键自评（墨墨风）</option>
+              <option value="spell">拼写默写</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>法语发音语速</strong>
+              <div class="setting-desc">零基础推荐慢速 0.78x 听清连读与音节</div>
+            </div>
+            <select id="setSpeechRate" class="setting-select">
+              <option value="0.72">极慢 0.72x</option>
+              <option value="0.82" selected>慢速 0.82x（推荐）</option>
+              <option value="0.96">标准 0.96x</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>出题时自动朗读法语</strong>
+              <div class="setting-desc">调用手机系统法语语音引擎 (fr-FR)</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setAutoSpeak" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <h3 class="panel-title">✨ Sabrina 女神陪学主题</h3>
+          <div class="setting-row">
+            <div>
+              <strong>开启女神陪学元素</strong>
+              <div class="setting-desc">关闭可秒切「图书馆低调纯色专注模式」</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setSabrinaMode" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div style="margin-top:10px;">
+            <strong style="font-size:12.5px;display:block;margin-bottom:6px;">挑选首页专属封面（点击即换）</strong>
+            <div class="cover-picker-strip" id="coverPickerStrip"></div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <h3 class="panel-title">📱 如何添加到手机桌面（像原生 App 一样用）</h3>
+          <div class="guide-steps">
+            <p><strong>iPhone (Safari 浏览器)</strong>：打开网页链接 → 点底部中间的 <strong>「分享 ↑」</strong> 按钮 → 往下滑点击 <strong>「添加到主屏幕」</strong> → 点右上角「添加」，桌面立刻出现「法语速记」图标，全屏运行且离线可用！</p>
+            <p><strong>安卓 / 鸿蒙手机 (Chrome / Edge / 夸克)</strong>：打开网页链接 → 点右上角 <strong>「⋮」</strong> 菜单 → 选择 <strong>「添加到主屏幕 / 安装应用」</strong> 即可。</p>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <h3 class="panel-title">数据备份与管理（本地记忆防丢失）</h3>
+          <p class="setting-desc" style="margin-bottom:10px;">你的学习记录、打卡日历和自定义生词全部自动保存在本机浏览器中。换手机或清理缓存前建议导出备份。</p>
+          <div class="backup-actions">
+            <button class="btn-outline" id="btnExportData">📤 导出进度备份</button>
+            <button class="btn-outline" id="btnImportData">📥 导入恢复备份</button>
+            <input type="file" id="importFileInput" accept=".json" class="hidden" />
+          </div>
+          <button class="btn-danger-outline" id="btnResetProgress">🗑 重置全部学习与打卡记录</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home">
+        <span class="nav-ico">📖</span>
+        <span class="nav-txt">学习</span>
+      </button>
+      <button class="nav-item" data-tab="list">
+        <span class="nav-ico">🗂</span>
+        <span class="nav-txt">词表</span>
+      </button>
+      <button class="nav-item" data-tab="stats">
+        <span class="nav-ico">📅</span>
+        <span class="nav-txt">打卡</span>
+      </button>
+      <button class="nav-item" data-tab="settings">
+        <span class="nav-ico">⚙️</span>
+        <span class="nav-txt">设置</span>
+      </button>
+    </nav>
+
+    <!-- FULLSCREEN STUDY OVERLAY -->
+    <div id="studyOverlay" class="study-overlay hidden">
+      <div class="study-topbar">
+        <button class="icon-btn" id="btnExitStudy" title="退出学习">✕</button>
+        <div class="study-prog-wrap">
+          <div class="study-prog-meta">
+            <span id="studySessionTitle">今日学习</span>
+            <span id="studyCounter">1 / 20</span>
+          </div>
+          <div class="study-prog-track"><div class="study-prog-fill" id="studyProgFill"></div></div>
+        </div>
+        <button class="icon-btn" id="btnStudyRateToggle" title="切换语速">慢</button>
+        <button class="icon-btn" id="btnStudyFavToggle" title="加入生词本">☆</button>
+      </div>
+
+      <div class="study-body" id="studyBody">
+        <!-- Sabrina Study Companion Cheer Bar -->
+        <div class="companion-bar" id="companionBar">
+          <img class="companion-avatar" id="companionAvatar" src="./assets/sabrina/zdf6.jpg" alt="Sabrina" />
+          <div class="companion-bubble">
+            <div class="companion-name">Sabrina 陪学中 <span class="combo-badge hidden" id="comboBadge">🔥 0 连击</span></div>
+            <div class="companion-text" id="companionText">Allez ! 这一轮我们一起轻松拿下 ✨</div>
+          </div>
+        </div>
+
+        <!-- Word Header Card -->
+        <div class="study-word-card" id="studyWordCard">
+          <div class="study-tags">
+            <span class="pill-unit" id="swUnit">Leçon 1</span>
+            <span class="pill-pos" id="swPos">n.m.</span>
+            <span class="pill-src" id="swSrc">课文</span>
+            <span class="pill-requeue hidden" id="swRequeue">🔁 错词回炉</span>
+          </div>
+
+          <div class="study-word-main" id="swWord">bonjour</div>
+          <div class="study-ipa-row">
+            <span class="study-ipa" id="swIpa">[bɔ̃ʒur]</span>
+            <button class="btn-speak" id="btnSpeakWord" title="朗读单词">🔊 朗读</button>
+          </div>
+
+          <!-- Spell Mode Prompt -->
+          <div class="spell-prompt hidden" id="spellPrompt">
+            <div class="spell-zh" id="spellZh">你好；早上好</div>
+            <div class="spell-hint" id="spellHint">音标：[bɔ̃ʒur] · 词性：interj.</div>
+          </div>
+        </div>
+
+        <!-- MODE A: 4-CHOICE QUIZ -->
+        <div id="areaQuiz" class="study-area hidden">
+          <div class="quiz-options" id="quizOptions"></div>
+          <button class="btn-forgot" id="btnQuizForgot">不认识 / 直接看解析</button>
+        </div>
+
+        <!-- MODE B: 3-BUTTON SELF-RATING (墨墨风) -->
+        <div id="areaCardRate" class="study-area hidden">
+          <div class="card-prompt-hint">先回想中文意思与用法，再点击下方按钮检验</div>
+          <div class="rate-btn-row">
+            <button class="rate-btn rate-hard" id="btnRateUnknown">
+              <strong>不认识</strong><span>马上重考</span>
+            </button>
+            <button class="rate-btn rate-fuzzy" id="btnRateFuzzy">
+              <strong>模糊</strong><span>本轮巩固</span>
+            </button>
+            <button class="rate-btn rate-good" id="btnRateKnown">
+              <strong>认识</strong><span>进入复习</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MODE C: SPELLING WITH FRENCH ACCENT BAR -->
+        <div id="areaSpell" class="study-area hidden">
+          <div class="spell-input-wrap">
+            <input type="text" id="spellInput" class="spell-input" placeholder="输入法语拼写（可点下方音符）" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+            <button class="btn-spell-submit" id="btnSpellCheck">检查</button>
+          </div>
+          <div class="accent-bar" id="accentBar"></div>
+          <div class="spell-feedback hidden" id="spellFeedback"></div>
+          <button class="btn-forgot" id="btnSpellSkip">不会拼，查看正确答案</button>
+        </div>
+
+        <!-- REVEALED DETAIL PANEL -->
+        <div id="areaDetail" class="detail-panel hidden">
+          <div class="detail-meaning-box">
+            <div class="detail-label">中文释义</div>
+            <div class="detail-meaning" id="detMeaning"></div>
+          </div>
+
+          <div class="detail-example-box">
+            <div class="detail-ex-head">
+              <span class="detail-label">教材情境例句</span>
+              <button class="btn-speak-mini" id="btnSpeakExample">🔊 读例句</button>
+            </div>
+            <div class="detail-ex-fr" id="detExFr"></div>
+            <div class="detail-ex-zh" id="detExZh"></div>
+          </div>
+
+          <div class="detail-tip-box" id="detTipBox">
+            <span class="tip-badge">💡 考纲/发音贴士</span>
+            <span id="detTip"></span>
+          </div>
+
+          <div class="detail-actions">
+            <button class="btn-oops hidden" id="btnMarkOops">记错了，加入回炉</button>
+            <button class="btn-next-word" id="btnNextWord">下一个 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSION COMPLETE / CHECK-IN CELEBRATION MODAL -->
+    <div id="completeModal" class="modal-backdrop hidden">
+      <div class="modal-card celebration-card">
+        <div class="celeb-poster-wrap" id="celebPosterWrap">
+          <img id="celebPosterImg" src="./assets/sabrina/zdf7.jpg" alt="Sabrina 打卡明信片" />
+          <div class="celeb-poster-tag" id="celebPosterTag">✨ 今日打卡纪念卡</div>
+        </div>
+        <div class="celeb-icon hidden" id="celebIcon">🎉</div>
+        <h2 id="celebTitle">本轮学习完成！</h2>
+        <p class="celeb-sub" id="celebSub">« Bravo ! 你今天超级努力，离高分又近了一步！ »</p>
+        <div class="celeb-stats">
+          <div><strong id="csNew">0</strong><span>新学词汇</span></div>
+          <div><strong id="csRev">0</strong><span>复习词汇</span></div>
+          <div><strong id="csAcc">100%</strong><span>本轮正确率</span></div>
+        </div>
+        <div class="celeb-checkin-banner" id="celebCheckinBanner"></div>
+        <button class="btn-primary-big" id="btnCloseComplete" style="margin-top:12px;">收下明信片 · 返回首页</button>
+      </div>
+    </div>
+
+    <!-- POSTCARD LIGHTBOX MODAL -->
+    <div id="lightboxModal" class="modal-backdrop hidden">
+      <div class="modal-card lightbox-card">
+        <div class="modal-head">
+          <h3 id="lbTitle">Sabrina 纪念明信片</h3>
+          <button class="icon-btn" id="btnCloseLightbox">✕</button>
+        </div>
+        <div class="lb-img-wrap">
+          <img id="lbImg" src="" alt="Sabrina" />
+        </div>
+        <div class="lb-quote" id="lbQuote"></div>
+        <button class="btn-primary-big" id="btnSetAsHero" style="padding:11px;margin-top:10px;">✨ 设为首页专属封面</button>
+      </div>
+    </div>
+
+    <!-- ADD CUSTOM WORD MODAL -->
+    <div id="addWordModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>补充教材 / 课堂生词</h3>
+          <button class="icon-btn" id="btnCloseAddModal">✕</button>
+        </div>
+        <form id="addWordForm" class="add-form">
+          <div class="form-row">
+            <label>所属单元</label>
+            <select id="addUnit">
+              <option value="1">Leçon 1 · 问候与介绍</option>
+              <option value="2">Leçon 2 · 邀请与询问时间</option>
+              <option value="3">Leçon 3 · 问路</option>
+              <option value="4">Leçon 4 · 征求意见</option>
+              <option value="5">Leçon 5 · 家庭</option>
+              <option value="6">Leçon 6 · 季节与天气</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>法语单词 / 词组 *</label>
+            <input type="text" id="addFr" placeholder="如：un cahier" required />
+            <div class="accent-bar mini" id="addAccentBar"></div>
+          </div>
+          <div class="form-two">
+            <div class="form-row">
+              <label>词性/性别</label>
+              <input type="text" id="addPos" placeholder="n.m. / n.f. / v." value="n.m." />
+            </div>
+            <div class="form-row">
+              <label>国际音标（可选）</label>
+              <input type="text" id="addIpa" placeholder="[kaje]" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label>中文释义 *</label>
+            <input type="text" id="addZh" placeholder="如：笔记本" required />
+          </div>
+          <div class="form-row">
+            <label>例句（可选）</label>
+            <input type="text" id="addEx" placeholder="J'ai un cahier de français." />
+          </div>
+          <div class="form-row">
+            <label>记忆/语法贴士（可选）</label>
+            <input type="text" id="addTip" placeholder="哑音 h，词尾 r 不发音" />
+          </div>
+          <button type="submit" class="btn-primary-big" style="padding:12px;">保存到词库</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="./data/vocab_l1_l3.js"></script>
+  <script src="./data/vocab_l4_l6.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
