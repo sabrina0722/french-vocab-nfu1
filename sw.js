@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fr-vocab-sabrina-v3';
+const CACHE_NAME = 'fr-vocab-sabrina-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -40,18 +40,32 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetched = fetch(event.request)
-        .then((resp) => {
-          if (resp && resp.status === 200 && resp.type === 'basic') {
+  const url = new URL(event.request.url);
+  // Cache-first for static MP3 audio and images; network-first for HTML/JS/CSS so updates arrive immediately!
+  if (url.pathname.includes('/assets/audio/') || url.pathname.includes('/assets/sabrina/')) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((resp) => {
+          if (resp && resp.status === 200) {
             const clone = resp.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return resp;
-        })
-        .catch(() => cached);
-      return cached || fetched;
-    })
+        });
+      })
+    );
+    return;
+  }
+  event.respondWith(
+    fetch(event.request)
+      .then((resp) => {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return resp;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

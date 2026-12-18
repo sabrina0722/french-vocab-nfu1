@@ -132,7 +132,7 @@
           <button class="btn-add-word" id="btnOpenAddModal" title="补充教材生词">＋ 添词</button>
         </div>
 
-        <div class="filter-scroll" id="unitFilterBar"></div>
+        <div class="filter-grid" id="unitFilterBar"></div>
 
         <div class="mask-bar">
           <div class="mask-toggles">
@@ -256,7 +256,7 @@
           <div class="setting-row">
             <div>
               <strong>出题时自动朗读法语</strong>
-              <div class="setting-desc">调用手机系统法语语音引擎 (fr-FR)</div>
+              <div class="setting-desc">采用官方标准法语真人级 MP3 音频（手机离线/微信通用）</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="setAutoSpeak" checked />
@@ -521,6 +521,8 @@
 
     <!-- Toast -->
     <div id="toast" class="toast hidden"></div>
+    <!-- Reusable Official French Audio Player (iOS/Android/WeChat compatible) -->
+    <audio id="frAudioPlayer" playsinline preload="auto"></audio>
   </div>
 
   <script src="./data/vocab_l1_l3.js"></script>

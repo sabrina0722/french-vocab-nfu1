@@ -206,8 +206,11 @@
     return 'pos-other';
   }
 
-  // ==================== SPEECH (fr-FR TTS) ====================
+  // ==================== OFFICIAL FRENCH AUDIO ENGINE ====================
+  const BUILTIN_ID_RE = /^(l[1-6]_\d+|bon_courage)$/;
   let cachedFrVoice = null;
+  let activeSpeakBtn = null;
+
   function pickFrenchVoice() {
     if (!('speechSynthesis' in window)) return null;
     const voices = window.speechSynthesis.getVoices();
@@ -225,29 +228,101 @@
     pickFrenchVoice();
   }
 
-  function cleanTextForTTS(text) {
+  function cleanTextForAudio(text) {
     return String(text || '')
+      .replace(/,\s*e\b/g, '')
       .replace(/\(.*?\)/g, '')
-      .replace(/\//g, ', ')
+      .replace(/\s*\+\s*inf\.?/gi, '')
+      .replace(/\bqn\b/gi, '')
+      .replace(/\s*\/\s*/g, ', ')
+      .replace(/\s+/g, ' ')
       .trim();
   }
 
-  function speakFrench(text, rateOverride = null) {
-    if (!('speechSynthesis' in window)) {
-      showToast('当前浏览器不支持语音合成');
-      return;
+  function clearSpeakVisual() {
+    if (activeSpeakBtn) {
+      activeSpeakBtn.classList.remove('speaking');
+      activeSpeakBtn = null;
     }
+  }
+
+  function speakViaWebSpeech(text, rate) {
+    if (!('speechSynthesis' in window)) return false;
     try {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(cleanTextForTTS(text));
+      const u = new SpeechSynthesisUtterance(cleanTextForAudio(text));
       u.lang = 'fr-FR';
-      u.rate = rateOverride || Number(state.settings.speechRate) || 0.82;
+      u.rate = rate;
       const v = cachedFrVoice || pickFrenchVoice();
       if (v) u.voice = v;
+      u.onend = clearSpeakVisual;
+      u.onerror = clearSpeakVisual;
       window.speechSynthesis.speak(u);
+      return true;
     } catch (e) {
-      // ignore
+      return false;
     }
+  }
+
+  function speakFrench(text, rateOverride = null, wordId = null, triggerBtn = null) {
+    const rate = Math.max(0.65, Math.min(1.15, Number(rateOverride || state.settings.speechRate || 0.85)));
+    const player = document.getElementById('frAudioPlayer');
+
+    clearSpeakVisual();
+    if (triggerBtn) {
+      activeSpeakBtn = triggerBtn;
+      triggerBtn.classList.add('speaking');
+    }
+
+    // Build prioritized official French MP3 URL list:
+    // 1. Local pre-bundled official MP3 (instant, works offline & in WeChat/iOS/Android)
+    // 2. Official Youdao French Dictionary stream (online, for examples & custom words)
+    const urls = [];
+    if (wordId && BUILTIN_ID_RE.test(wordId)) {
+      urls.push(`./assets/audio/${wordId}.mp3`);
+    }
+    const cleaned = cleanTextForAudio(text);
+    if (cleaned) {
+      urls.push(`https://dict.youdao.com/dictvoice?le=fr&type=2&audio=${encodeURIComponent(cleaned)}`);
+    }
+
+    if (!player || !urls.length) {
+      speakViaWebSpeech(text, rate);
+      return;
+    }
+
+    let idx = 0;
+    const tryNext = () => {
+      if (idx >= urls.length) {
+        if (!speakViaWebSpeech(text, rate)) {
+          clearSpeakVisual();
+        }
+        return;
+      }
+      const src = urls[idx++];
+      player.onended = clearSpeakVisual;
+      player.onerror = () => tryNext();
+      try {
+        player.pause();
+        player.src = src;
+        player.playbackRate = rate;
+        const p = player.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => {
+            // If blocked by browser autoplay (not a media decode error), don't loop into WebSpeech
+            if (err && err.name === 'NotAllowedError') {
+              clearSpeakVisual();
+            } else {
+              tryNext();
+            }
+          });
+        }
+      } catch (e) {
+        tryNext();
+      }
+    };
+
+    tryNext();
   }
 
   // ==================== TOAST ====================
@@ -519,11 +594,18 @@
   // ==================== RENDER WORD LIST ====================
   function renderFilterBar() {
     const bar = document.getElementById('unitFilterBar');
+    const all = getAllWords();
+    const shortLabels = { 1: '问候', 2: '时间', 3: '问路', 4: '意见', 5: '家庭', 6: '天气' };
+    const favCnt = all.filter((w) => getWordProg(w.id).fav).length;
+    const wrongCnt = all.filter((w) => getWordProg(w.id).wrongCount > 0).length;
     const items = [
-      { key: 'all', label: '全部前6单元' },
-      ...UNITS.map((u) => ({ key: String(u.id), label: `L${u.id} ${u.zh}` })),
-      { key: 'fav', label: '⭐ 生词本' },
-      { key: 'wrong', label: '⚠ 易错词' }
+      { key: 'all', label: `全部 (${all.length})` },
+      { key: 'fav', label: `⭐ 生词 (${favCnt})` },
+      { key: 'wrong', label: `⚠ 错词 (${wrongCnt})` },
+      ...UNITS.map((u) => {
+        const cnt = all.filter((w) => w.unit === u.id).length;
+        return { key: String(u.id), label: `L${u.id} ${shortLabels[u.id] || u.zh} (${cnt})` };
+      })
     ];
     bar.innerHTML = '';
     items.forEach((it) => {
@@ -611,7 +693,7 @@
 
       row.querySelector('.btn-row-speak').addEventListener('click', (e) => {
         e.stopPropagation();
-        speakFrench(w.word);
+        speakFrench(w.word, null, w.id, e.currentTarget);
       });
 
       row.querySelector('.btn-row-fav').addEventListener('click', (e) => {
@@ -885,7 +967,8 @@
     }
 
     if (state.settings.autoSpeak) {
-      setTimeout(() => speakFrench(word.word), 120);
+      // Call synchronously inside user gesture chain so iOS Safari / Android never block audio!
+      speakFrench(word.word, null, word.id, document.getElementById('btnSpeakWord'));
     }
   }
 
@@ -1200,7 +1283,10 @@
       saveState();
       updateRateToggleLabel();
       showToast(state.settings.speechRate <= 0.85 ? '已切换为慢速发音' : '已切换为标准语速');
-      if (session && session.currentItem) speakFrench(session.currentItem.word.word);
+      if (session && session.currentItem) {
+        const w = session.currentItem.word;
+        speakFrench(w.word, null, w.id, document.getElementById('btnSpeakWord'));
+      }
     });
 
     document.getElementById('btnStudyFavToggle').addEventListener('click', () => {
@@ -1213,13 +1299,16 @@
       btn.classList.toggle('fav-on', fav);
     });
 
-    document.getElementById('btnSpeakWord').addEventListener('click', () => {
-      if (session && session.currentItem) speakFrench(session.currentItem.word.word);
+    document.getElementById('btnSpeakWord').addEventListener('click', (e) => {
+      if (session && session.currentItem) {
+        const w = session.currentItem.word;
+        speakFrench(w.word, null, w.id, e.currentTarget);
+      }
     });
 
-    document.getElementById('btnSpeakExample').addEventListener('click', () => {
+    document.getElementById('btnSpeakExample').addEventListener('click', (e) => {
       if (session && session.currentItem && session.currentItem.word.example) {
-        speakFrench(session.currentItem.word.example);
+        speakFrench(session.currentItem.word.example, null, null, e.currentTarget);
       }
     });
 
@@ -1336,7 +1425,7 @@
     });
     document.getElementById('btnAvatarCheer').addEventListener('click', () => {
       cycleHeroCover();
-      speakFrench('Bon courage !', 0.9);
+      speakFrench('Bon courage !', 0.92, 'bon_courage');
     });
     document.getElementById('btnToggleUnlockAll').addEventListener('click', () => {
       state.settings.previewAllGallery = !state.settings.previewAllGallery;
